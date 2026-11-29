@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<!-- Everything ships inside the app; nothing loads from the network.
+     'unsafe-inline' for scripts is needed because Capacitor injects its native bridge inline. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f4f1e8">
+<title>Leafy Word Search</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5 19c0-9 6-14 15-15-1 9-6 15-15 15Z" fill="currentColor"/><path d="M5 19 13 11" stroke="var(--surface)" stroke-width="1.6" stroke-linecap="round" fill="none"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M5 20V11M12 20V5M19 20v-6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.6-2-3.4-2.4 1a7.4 7.4 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.5A7.4 7.4 0 0 0 7 6.5l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 3l-2 1.6 2 3.4 2.4-1a7.4 7.4 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.4 7.4 0 0 0 2.6-1.5l2.4 1 2-3.4-2-1.6Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5L8 5.5Z" fill="currentColor"/></symbol>
+  <symbol id="i-new" viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 9M20 4v5h-5M20 12a8 8 0 0 1-13.7 5.6L4 15M4 20v-5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V3M7.5 7.5 12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-fire" viewBox="0 0 24 24"><path d="M12 22c4 0 7-2.7 7-6.6 0-3.6-2.4-5.6-4-8.4-.5 2-1.5 3-2.8 3.4C12.8 7.5 11.5 4.7 9 2.5c.3 3.2-1.4 5.2-2.8 7.1C5 11.2 5 12.7 5 15.4 5 19.3 8 22 12 22Z" fill="currentColor"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z" fill="currentColor"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+</svg>
+
+<div class="app" id="app">
+  <header class="appbar">
+    <div class="brand">
+      <svg class="brand-leaf"><use href="#i-leaf"/></svg>
+      <h1>Leafy <span>Word Search</span></h1>
+    </div>
+    <div class="appbar-actions">
+      <div class="streak-badge" id="day-streak-badge" title="Day streak">
+        <svg><use href="#i-fire"/></svg><span id="day-streak">0</span>
+        <span class="sr-only">day streak</span>
+      </div>
+      <button class="icon-btn" id="btn-stats" aria-label="Statistics"><svg><use href="#i-chart"/></svg></button>
+      <button class="icon-btn" id="btn-settings" aria-label="Settings"><svg><use href="#i-gear"/></svg></button>
+    </div>
+  </header>
+
+  <div class="modes" role="tablist" aria-label="Game mode">
+    <button role="tab" class="mode" id="tab-free" data-mode="free" aria-selected="true">Free Play</button>
+    <button role="tab" class="mode" id="tab-daily" data-mode="daily" aria-selected="false">Daily Puzzle</button>
+    <span class="mode-pill" aria-hidden="true"></span>
+  </div>
+
+  <section class="daily-done" id="daily-done" hidden>
+    <div class="daily-done-art" aria-hidden="true">🌞</div>
+    <h2>Today's puzzle is done</h2>
+    <p id="daily-done-text">Come back tomorrow for a new one.</p>
+    <p class="daily-next" id="daily-next"></p>
+    <div class="row-btns">
+      <button class="btn btn-primary" id="btn-daily-share"><svg><use href="#i-share"/></svg>Share result</button>
+      <button class="btn" id="btn-daily-free">Play Free Play</button>
+    </div>
+  </section>
+
+  <main class="board" id="board">
+    <div class="board-head">
+      <div class="cat-chip" id="cat-chip">🌿</div>
+      <div class="diff" id="diff" role="radiogroup" aria-label="Difficulty">
+        <button role="radio" data-diff="easy" aria-checked="true">Easy</button>
+        <button role="radio" data-diff="medium" aria-checked="false">Medium</button>
+        <button role="radio" data-diff="hard" aria-checked="false">Hard</button>
+      </div>
+    </div>
+
+    <div class="status" aria-label="Progress">
+      <div class="stat"><span class="stat-v"><b id="found-count">0</b>/<span id="total-count">0</span></span><span class="stat-l">found</span></div>
+      <div class="stat" id="stat-timer"><span class="stat-v"><svg><use href="#i-clock"/></svg><span id="timer">0:00</span></span><span class="stat-l">time</span></div>
+      <div class="stat"><span class="stat-v"><svg><use href="#i-bulb"/></svg><span id="hints-left">3</span></span><span class="stat-l">hints</span></div>
+      <div class="stat" id="stat-combo"><span class="stat-v"><svg><use href="#i-bolt"/></svg><span id="word-streak">0</span></span><span class="stat-l">in a row</span></div>
+      <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
+    </div>
+
+    <div class="play">
+      <div class="play-main">
+      <div class="grid-card">
+        <div class="grid-wrap" id="grid-wrap">
+          <svg class="marks" id="marks" aria-hidden="true"></svg>
+          <div class="grid" id="grid" role="grid" aria-label="Letter grid. Use arrow keys to move, Enter to start and finish a word."></div>
+          <div class="paused-cover" id="paused-cover" hidden>
+            <svg><use href="#i-pause"/></svg>
+            <p>Paused</p>
+            <button class="btn btn-primary" id="btn-resume"><svg><use href="#i-play"/></svg>Resume</button>
+          </div>
+        </div>
+        <div class="combo" id="combo" aria-hidden="true"></div>
+      </div>
+      <nav class="actions" id="actions" aria-label="Game actions">
+        <button class="act" id="btn-new"><svg><use href="#i-new"/></svg><span>New</span></button>
+        <button class="act act-hint" id="btn-hint"><svg><use href="#i-bulb"/></svg><span>Hint</span></button>
+        <button class="act" id="btn-pause"><svg><use href="#i-pause"/></svg><span>Pause</span></button>
+      </nav>
+      </div>
+      <aside class="words">
+        <h2>Find these <span id="words-left"></span></h2>
+        <ul class="word-list" id="word-list"></ul>
+      </aside>
+    </div>
+  </main>
+
+</div>
+
+<!-- Win -->
+<dialog class="sheet" id="dlg-win" aria-labelledby="win-title">
+  <div class="win-burst" id="win-burst" aria-hidden="true"></div>
+  <div class="win-art" id="win-art" aria-hidden="true">🏆</div>
+  <h2 id="win-title">Well done!</h2>
+  <p class="win-sub" id="win-sub"></p>
+  <div class="win-time" id="win-time">0:00</div>
+  <div class="win-best" id="win-best" hidden>New best time!</div>
+  <div class="win-stats">
+    <div><b id="win-hints">0</b><span>hints</span></div>
+    <div><b id="win-combo">0</b><span>best run</span></div>
+    <div><b id="win-day">0</b><span>day streak</span></div>
+    <div><b id="win-total">0</b><span>solved</span></div>
+  </div>
+  <div class="row-btns" id="win-btns"></div>
+</dialog>
+
+<!-- Stats -->
+<dialog class="sheet" id="dlg-stats" aria-labelledby="stats-title">
+  <div class="sheet-head"><h2 id="stats-title">Statistics</h2><button class="icon-btn" data-close aria-label="Close"><svg><use href="#i-close"/></svg></button></div>
+  <div class="stat-grid" id="stat-grid"></div>
+  <h3>Best times</h3>
+  <div class="best-times" id="best-times"></div>
+  <h3>Daily puzzles: last 4 weeks</h3>
+  <div class="calendar" id="calendar"></div>
+  <p class="cal-legend"><span class="dot done"></span>solved <span class="dot"></span>missed</p>
+</dialog>
+
+<!-- Settings -->
+<dialog class="sheet" id="dlg-settings" aria-labelledby="settings-title">
+  <div class="sheet-head"><h2 id="settings-title">Settings</h2><button class="icon-btn" data-close aria-label="Close"><svg><use href="#i-close"/></svg></button></div>
+  <fieldset class="themes">
+    <legend>Theme</legend>
+    <div class="theme-row" id="theme-row"></div>
+  </fieldset>
+  <label class="setting">
+    <span><b>Letter size</b></span>
+    <input type="range" id="set-font" min="0.8" max="1.4" step="0.1">
+  </label>
+  <label class="setting toggle"><span><b>Zen mode</b><small>No timer and no streak pressure</small></span><input type="checkbox" id="set-zen"><i></i></label>
+  <label class="setting toggle"><span><b>Sound</b></span><input type="checkbox" id="set-sound"><i></i></label>
+  <label class="setting toggle" id="row-haptics"><span><b>Vibration</b></span><input type="checkbox" id="set-haptics"><i></i></label>
+  <div class="native-only" id="reminder-block" hidden>
+    <label class="setting toggle"><span><b>Daily reminder</b><small>A gentle nudge when the new puzzle is ready</small></span><input type="checkbox" id="set-reminder"><i></i></label>
+    <label class="setting" id="row-reminder-time"><span><b>Remind me at</b></span><input type="time" id="set-reminder-time"></label>
+  </div>
+  <p class="about">Leafy Word Search <span id="app-version"></span> · No ads, no tracking. Your progress stays on this device.<br>
+    <a href="https://leafy-privacy.netlify.app/" target="_blank" rel="noopener">Privacy policy</a></p>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="sr-only" id="announcer" aria-live="assertive"></div>
+
+<script src="js/words.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/native.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
